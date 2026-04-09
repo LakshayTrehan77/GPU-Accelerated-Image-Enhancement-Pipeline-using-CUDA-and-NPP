@@ -5,19 +5,22 @@ CUDA_PATH   ?= /usr/local/cuda
 SAMPLE_DIR  ?= /usr/local/cuda/samples
 
 NVCC         = $(CUDA_PATH)/bin/nvcc
-INCLUDES     = -I$(CUDA_PATH)/include -I$(SAMPLE_DIR)/common/inc
+INCLUDES     = -I$(CUDA_PATH)/include \
+               -I$(SAMPLE_DIR)/common/inc 
+			   
 CXXFLAGS     = -std=c++14 -O2 $(INCLUDES)
 
 LDFLAGS      = -L$(CUDA_PATH)/lib64 \
                -lcudart \
                -lnppc -lnppial -lnppicc -lnppidei \
                -lnppif -lnppig -lnppim -lnppist \
-               -lnppisu -lnppitc
+               -lnppisu -lnppitc \
+			   -lfreeimage
 
 SRC_DIR      = src
 BIN_DIR      = bin
 TARGET       = $(BIN_DIR)/gpuEnhance
-SRC          = $(SRC_DIR)/imageRotationNPP.cpp
+SRC = $(SRC_DIR)/imageEnhancementPipeline.cu
 
 .PHONY: all clean data help
 

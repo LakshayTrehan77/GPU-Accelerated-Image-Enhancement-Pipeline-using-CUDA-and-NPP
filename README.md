@@ -105,3 +105,5 @@ significantly for larger batches.
 
 A 5–10 minute walkthrough video covering goals, code, GPU usage, results, and next
 steps is linked from the repository's GitHub description.
+
+https://youtu.be/AO_hQBnMSis

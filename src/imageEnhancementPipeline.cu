@@ -13,7 +13,7 @@
 #include <ImageIO.h>
 #include <ImagesCPU.h>
 #include <ImagesNPP.h>
-
+#include <nppi.h>
 #include <dirent.h>
 #include <string.h>
 #include <chrono>
@@ -21,9 +21,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
-
 #include <cuda_runtime.h>
-#include <npp.h>
 
 #include <helper_cuda.h>
 #include <helper_string.h>
@@ -35,44 +33,56 @@
 __global__ void histogramEqualiseKernel(const unsigned char *src,
                                         unsigned char *dst,
                                         int width, int height,
-                                        const unsigned char *lut) {
+                                        const unsigned char *lut)
+{
   int x = blockIdx.x * blockDim.x + threadIdx.x;
   int y = blockIdx.y * blockDim.y + threadIdx.y;
-  if (x >= width || y >= height) return;
+  if (x >= width || y >= height)
+    return;
   int idx = y * width + x;
   dst[idx] = lut[src[idx]];
 }
 
 // Build the equalisation LUT on the host from a 256-bin histogram.
-static void buildEqLUT(const int *hist, int numPixels, unsigned char *lut) {
+static void buildEqLUT(const int *hist, int numPixels, unsigned char *lut)
+{
   long long cdf = 0;
   int cdf_min = -1;
-  for (int i = 0; i < 256; ++i) {
+  for (int i = 0; i < 256; ++i)
+  {
     cdf += hist[i];
-    if (cdf_min < 0 && cdf > 0) cdf_min = (int)cdf;
+    if (cdf_min < 0 && cdf > 0)
+      cdf_min = (int)cdf;
   }
   long long cdf_running = 0;
-  for (int i = 0; i < 256; ++i) {
+  for (int i = 0; i < 256; ++i)
+  {
     cdf_running += hist[i];
-    if (numPixels - cdf_min > 0) {
+    if (numPixels - cdf_min > 0)
+    {
       lut[i] = (unsigned char)(((cdf_running - cdf_min) * 255) /
-                                (numPixels - cdf_min));
-    } else {
+                               (numPixels - cdf_min));
+    }
+    else
+    {
       lut[i] = (unsigned char)i;
     }
   }
 }
 
 // Collect all .pgm files under a directory.
-static std::vector<std::string> collectPgmFiles(const std::string &dir) {
+static std::vector<std::string> collectPgmFiles(const std::string &dir)
+{
   std::vector<std::string> files;
   DIR *dp = opendir(dir.c_str());
-  if (!dp) {
+  if (!dp)
+  {
     std::cerr << "Cannot open directory: " << dir << std::endl;
     return files;
   }
   struct dirent *ent;
-  while ((ent = readdir(dp)) != nullptr) {
+  while ((ent = readdir(dp)) != nullptr)
+  {
     std::string name(ent->d_name);
     if (name.size() > 4 && name.substr(name.size() - 4) == ".pgm")
       files.push_back(dir + "/" + name);
@@ -84,7 +94,8 @@ static std::vector<std::string> collectPgmFiles(const std::string &dir) {
 // Pipeline: histogram equalisation (custom kernel) → NPP contrast stretch.
 static void processImage(const std::string &inPath,
                          const std::string &outPath,
-                         const std::string &mode) {
+                         const std::string &mode)
+{
   // Load image to host
   npp::ImageCPU_8u_C1 hostSrc;
   npp::loadImage(inPath, hostSrc);
@@ -93,7 +104,8 @@ static void processImage(const std::string &inPath,
   int H = (int)hostSrc.height();
   int N = W * H;
 
-  if (mode == "stretch") {
+  if (mode == "stretch")
+  {
     // NPP-only contrast stretching via min/max linear remapping
     npp::ImageNPP_8u_C1 devSrc(hostSrc);
     npp::ImageNPP_8u_C1 devDst(W, H);
@@ -106,16 +118,20 @@ static void processImage(const std::string &inPath,
     Npp8u *scratch = nullptr;
     cudaMalloc(&scratch, bufSize);
     NPP_CHECK_NPP(nppiMinMax_8u_C1R(devSrc.data(), devSrc.pitch(),
-                                     roi, &minVal, &maxVal, scratch));
+                                    roi, &minVal, &maxVal, scratch));
     cudaFree(scratch);
 
-    // Scale: dst = (src - min) * 255 / (max - min)
-    NppiPoint srcRange = {minVal, maxVal};
-    NppiPoint dstRange = {0, 255};
-    NPP_CHECK_NPP(nppiScaleC_8u_C1R(devSrc.data(), devSrc.pitch(),
-                                     (double)minVal, (double)(maxVal - minVal),
-                                     devDst.data(), devDst.pitch(), roi, 0.0,
-                                     255.0 / (maxVal - minVal + 1)));
+    NPP_CHECK_NPP(nppiSubC_8u_C1RSfs(devSrc.data(), devSrc.pitch(),
+                                     minVal,
+                                     devDst.data(), devDst.pitch(),
+                                     roi, 0));
+
+    double scale = 255.0 / (maxVal - minVal + 1);
+
+    NPP_CHECK_NPP(nppiMulC_8u_C1RSfs(devDst.data(), devDst.pitch(),
+                                     (Npp8u)scale,
+                                     devDst.data(), devDst.pitch(),
+                                     roi, 0));
 
     npp::ImageCPU_8u_C1 hostDst(devDst.size());
     devDst.copyTo(hostDst.data(), hostDst.pitch());
@@ -129,7 +145,8 @@ static void processImage(const std::string &inPath,
   // 1. Compute histogram on host (simple; histogram is tiny)
   int hist[256] = {};
   const unsigned char *p = hostSrc.data();
-  for (int i = 0; i < N; ++i) hist[p[i]]++;
+  for (int i = 0; i < N; ++i)
+    hist[p[i]]++;
 
   // 2. Build LUT on host
   unsigned char lut[256];
@@ -160,15 +177,16 @@ static void processImage(const std::string &inPath,
   cudaFree(dLut);
 
   // Optional second pass: NPP Gaussian blur for smoothing after equalisation
-  if (mode == "all") {
+  if (mode == "all")
+  {
     npp::ImageCPU_8u_C1 eqHost;
     npp::loadImage(outPath, eqHost);
     npp::ImageNPP_8u_C1 devEq(eqHost);
     npp::ImageNPP_8u_C1 devBlur(W, H);
     NppiSize roi = {W, H};
     NPP_CHECK_NPP(nppiFilterGauss_8u_C1R(devEq.data(), devEq.pitch(),
-                                          devBlur.data(), devBlur.pitch(),
-                                          roi, NPP_MASK_SIZE_3_X_3));
+                                         devBlur.data(), devBlur.pitch(),
+                                         roi, NPP_MASK_SIZE_3_X_3));
     npp::ImageCPU_8u_C1 blurHost(devBlur.size());
     devBlur.copyTo(blurHost.data(), blurHost.pitch());
     saveImage(outPath, blurHost);
@@ -177,7 +195,8 @@ static void processImage(const std::string &inPath,
   }
 }
 
-static void printUsage(const char *prog) {
+static void printUsage(const char *prog)
+{
   printf("\nUsage:\n");
   printf("  %s --input=<dir> --output=<dir> [--mode=<equalize|stretch|all>]\n",
          prog);
@@ -189,7 +208,8 @@ static void printUsage(const char *prog) {
   printf("  %s --input=data/input --output=data/output --mode=all\n\n", prog);
 }
 
-static void printDeviceInfo() {
+static void printDeviceInfo()
+{
   const NppLibraryVersion *v = nppGetLibVersion();
   printf("NPP %d.%d.%d | ", v->major, v->minor, v->build);
   int drv, rt;
@@ -199,12 +219,14 @@ static void printDeviceInfo() {
          drv / 1000, (drv % 100) / 10, rt / 1000, (rt % 100) / 10);
 }
 
-int main(int argc, char *argv[]) {
+int main(int argc, char *argv[])
+{
   printf("\n=== GPU Image Enhancement Pipeline ===\n\n");
   findCudaDevice(argc, (const char **)argv);
   printDeviceInfo();
 
-  if (checkCmdLineFlag(argc, (const char **)argv, "help")) {
+  if (checkCmdLineFlag(argc, (const char **)argv, "help"))
+  {
     printUsage(argv[0]);
     return EXIT_SUCCESS;
   }
@@ -217,15 +239,16 @@ int main(int argc, char *argv[]) {
   if (checkCmdLineFlag(argc, (const char **)argv, "mode"))
     getCmdLineArgumentString(argc, (const char **)argv, "mode", &modeArg);
 
-  std::string inputDir  = inArg   ? inArg   : "data/input";
-  std::string outputDir = outArg  ? outArg  : "data/output";
-  std::string mode      = modeArg ? modeArg : "equalize";
+  std::string inputDir = inArg ? inArg : "data/input";
+  std::string outputDir = outArg ? outArg : "data/output";
+  std::string mode = modeArg ? modeArg : "equalize";
 
   printf("Input : %s\nOutput: %s\nMode  : %s\n\n",
          inputDir.c_str(), outputDir.c_str(), mode.c_str());
 
   auto files = collectPgmFiles(inputDir);
-  if (files.empty()) {
+  if (files.empty())
+  {
     std::cerr << "No .pgm files found in: " << inputDir << std::endl;
     printUsage(argv[0]);
     return EXIT_FAILURE;
@@ -237,18 +260,24 @@ int main(int argc, char *argv[]) {
   int ok = 0, fail = 0;
   auto t0 = std::chrono::high_resolution_clock::now();
 
-  for (const auto &inPath : files) {
+  for (const auto &inPath : files)
+  {
     std::string base = inPath.substr(inPath.rfind('/') + 1);
     std::string stem = base.substr(0, base.rfind('.'));
     std::string outPath = outputDir + "/" + stem + "_" + mode + ".pgm";
-    try {
+    try
+    {
       processImage(inPath, outPath, mode);
       printf("[OK]   %s\n", base.c_str());
       ok++;
-    } catch (npp::Exception &e) {
+    }
+    catch (npp::Exception &e)
+    {
       std::cerr << "[FAIL] " << base << ": " << e << std::endl;
       fail++;
-    } catch (...) {
+    }
+    catch (...)
+    {
       std::cerr << "[FAIL] " << base << ": unknown error\n";
       fail++;
     }
