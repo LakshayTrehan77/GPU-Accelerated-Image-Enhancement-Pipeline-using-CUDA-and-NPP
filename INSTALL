@@ -1,0 +1,67 @@
+# Installation
+
+## 1. CUDA Toolkit (11.x or later, required)
+
+Download: https://developer.nvidia.com/cuda-downloads
+Choose your OS/distribution and follow the installer steps.
+
+Verify:
+  nvcc --version
+  nvidia-smi
+
+## 2. CUDA Samples (for helper headers)
+
+  git clone https://github.com/NVIDIA/cuda-samples.git ~/cuda-samples
+
+Then either:
+  - Set SAMPLE_DIR in the Makefile, or
+  - Pass it at build time: make SAMPLE_DIR=~/cuda-samples
+
+Default path assumed: /usr/local/cuda/samples
+
+## 3. Python 3 + Pillow (test data only)
+
+  pip3 install Pillow
+
+---
+
+## Building
+
+  cd <project-root>
+  make
+
+Custom CUDA/samples paths:
+  make CUDA_PATH=/opt/cuda SAMPLE_DIR=~/cuda-samples
+
+---
+
+## Generating Test Data
+
+  make data        # creates 150 synthetic .pgm images in data/input/
+
+---
+
+## Running
+
+  ./run.sh                  # equalize mode (default)
+  ./run.sh stretch          # NPP contrast stretch
+  ./run.sh all              # equalize + Gaussian blur
+
+Direct invocation:
+  ./bin/gpuEnhance --input=data/input --output=data/output --mode=all
+
+---
+
+## Troubleshooting
+
+- "cannot find -lnppc"
+    CUDA 11+ required. Check: ls /usr/local/cuda/lib64/libnppc*
+
+- "helper_cuda.h: No such file"
+    Set SAMPLE_DIR correctly in the make command.
+
+- Black output images in stretch mode
+    Occurs if max == min (flat image). The pipeline handles this gracefully.
+
+- Permission denied on run.sh
+    chmod +x run.sh

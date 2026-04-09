@@ -1,0 +1,167 @@
+
+=== GPU Image Enhancement Pipeline ===
+
+NPP 11.7.0 | CUDA driver 11.7 | runtime 11.7
+GPU Device 0: "NVIDIA GeForce RTX 3060" with compute capability 8.6
+
+Input : data/input
+Output: data/output
+Mode  : all
+
+Images found: 150
+
+[OK]   image_0000.pgm
+[OK]   image_0001.pgm
+[OK]   image_0002.pgm
+[OK]   image_0003.pgm
+[OK]   image_0004.pgm
+[OK]   image_0005.pgm
+[OK]   image_0006.pgm
+[OK]   image_0007.pgm
+[OK]   image_0008.pgm
+[OK]   image_0009.pgm
+[OK]   image_0010.pgm
+[OK]   image_0011.pgm
+[OK]   image_0012.pgm
+[OK]   image_0013.pgm
+[OK]   image_0014.pgm
+[OK]   image_0015.pgm
+[OK]   image_0016.pgm
+[OK]   image_0017.pgm
+[OK]   image_0018.pgm
+[OK]   image_0019.pgm
+[OK]   image_0020.pgm
+[OK]   image_0021.pgm
+[OK]   image_0022.pgm
+[OK]   image_0023.pgm
+[OK]   image_0024.pgm
+[OK]   image_0025.pgm
+[OK]   image_0026.pgm
+[OK]   image_0027.pgm
+[OK]   image_0028.pgm
+[OK]   image_0029.pgm
+[OK]   image_0030.pgm
+[OK]   image_0031.pgm
+[OK]   image_0032.pgm
+[OK]   image_0033.pgm
+[OK]   image_0034.pgm
+[OK]   image_0035.pgm
+[OK]   image_0036.pgm
+[OK]   image_0037.pgm
+[OK]   image_0038.pgm
+[OK]   image_0039.pgm
+[OK]   image_0040.pgm
+[OK]   image_0041.pgm
+[OK]   image_0042.pgm
+[OK]   image_0043.pgm
+[OK]   image_0044.pgm
+[OK]   image_0045.pgm
+[OK]   image_0046.pgm
+[OK]   image_0047.pgm
+[OK]   image_0048.pgm
+[OK]   image_0049.pgm
+[OK]   image_0050.pgm
+[OK]   image_0051.pgm
+[OK]   image_0052.pgm
+[OK]   image_0053.pgm
+[OK]   image_0054.pgm
+[OK]   image_0055.pgm
+[OK]   image_0056.pgm
+[OK]   image_0057.pgm
+[OK]   image_0058.pgm
+[OK]   image_0059.pgm
+[OK]   image_0060.pgm
+[OK]   image_0061.pgm
+[OK]   image_0062.pgm
+[OK]   image_0063.pgm
+[OK]   image_0064.pgm
+[OK]   image_0065.pgm
+[OK]   image_0066.pgm
+[OK]   image_0067.pgm
+[OK]   image_0068.pgm
+[OK]   image_0069.pgm
+[OK]   image_0070.pgm
+[OK]   image_0071.pgm
+[OK]   image_0072.pgm
+[OK]   image_0073.pgm
+[OK]   image_0074.pgm
+[OK]   image_0075.pgm
+[OK]   image_0076.pgm
+[OK]   image_0077.pgm
+[OK]   image_0078.pgm
+[OK]   image_0079.pgm
+[OK]   image_0080.pgm
+[OK]   image_0081.pgm
+[OK]   image_0082.pgm
+[OK]   image_0083.pgm
+[OK]   image_0084.pgm
+[OK]   image_0085.pgm
+[OK]   image_0086.pgm
+[OK]   image_0087.pgm
+[OK]   image_0088.pgm
+[OK]   image_0089.pgm
+[OK]   image_0090.pgm
+[OK]   image_0091.pgm
+[OK]   image_0092.pgm
+[OK]   image_0093.pgm
+[OK]   image_0094.pgm
+[OK]   image_0095.pgm
+[OK]   image_0096.pgm
+[OK]   image_0097.pgm
+[OK]   image_0098.pgm
+[OK]   image_0099.pgm
+[OK]   image_0100.pgm
+[OK]   image_0101.pgm
+[OK]   image_0102.pgm
+[OK]   image_0103.pgm
+[OK]   image_0104.pgm
+[OK]   image_0105.pgm
+[OK]   image_0106.pgm
+[OK]   image_0107.pgm
+[OK]   image_0108.pgm
+[OK]   image_0109.pgm
+[OK]   image_0110.pgm
+[OK]   image_0111.pgm
+[OK]   image_0112.pgm
+[OK]   image_0113.pgm
+[OK]   image_0114.pgm
+[OK]   image_0115.pgm
+[OK]   image_0116.pgm
+[OK]   image_0117.pgm
+[OK]   image_0118.pgm
+[OK]   image_0119.pgm
+[OK]   image_0120.pgm
+[OK]   image_0121.pgm
+[OK]   image_0122.pgm
+[OK]   image_0123.pgm
+[OK]   image_0124.pgm
+[OK]   image_0125.pgm
+[OK]   image_0126.pgm
+[OK]   image_0127.pgm
+[OK]   image_0128.pgm
+[OK]   image_0129.pgm
+[OK]   image_0130.pgm
+[OK]   image_0131.pgm
+[OK]   image_0132.pgm
+[OK]   image_0133.pgm
+[OK]   image_0134.pgm
+[OK]   image_0135.pgm
+[OK]   image_0136.pgm
+[OK]   image_0137.pgm
+[OK]   image_0138.pgm
+[OK]   image_0139.pgm
+[OK]   image_0140.pgm
+[OK]   image_0141.pgm
+[OK]   image_0142.pgm
+[OK]   image_0143.pgm
+[OK]   image_0144.pgm
+[OK]   image_0145.pgm
+[OK]   image_0146.pgm
+[OK]   image_0147.pgm
+[OK]   image_0148.pgm
+[OK]   image_0149.pgm
+
+=== Summary ===
+Processed : 150 / 150
+Failed    : 0
+Wall time : 3.104 s  (avg 20.69 ms/image)
